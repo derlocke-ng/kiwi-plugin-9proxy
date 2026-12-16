@@ -5,6 +5,10 @@ through **[9proxy](https://9proxy.com/) residential IPs**, with your 9proxy
 account. Up to ten exits at a time, one IP each; any number of Kiwi Fox
 profiles and Kiwi Custodia boxes can share each exit.
 
+> [!NOTE]
+> Made with the help of AI (Anthropic's Claude, GitHub Copilot) and tested before every release.
+> Mistakes can still happen: please [tell us](https://github.com/derlocke-ng/kiwi-plugin-9proxy/issues).
+
 ## Install
 
 ```sh
