@@ -6,6 +6,8 @@ latest tag matching `^v?[0-9]+(\.[0-9]+){0,3}$`.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-18
+
 - **A new 9proxy client no longer blocks setup until a module update:** the
   refused build names the new client's checksum and the command to accept it
   (`KIWI_9PROXY_CLIENT_SHA256=<sum> kiwi-proxy module setup 9proxy`, kiwi-proxy
