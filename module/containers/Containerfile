@@ -5,9 +5,24 @@
 # Fedora and the RPM, as the user's own 9proxy-pod runs it. The daemon serves
 # ports 60000-60009, one residential IP each, on this container's address on the
 # providers bridge, where only kiwi-proxy's gateways reach them.
-FROM registry.fedoraproject.org/fedora:latest
+#
+# Pinned: Fedora 45 by digest, and 9proxy's client by its checksum. 9proxy
+# publishes only a "latest" address and does not sign the RPM, so the build
+# downloads it, compares it with the checksum reviewed here, and refuses anything
+# else. A new 9proxy client needs a new release of this module
+# (tools/refresh-pins.sh shows what changed).
+FROM registry.fedoraproject.org/fedora:45@sha256:ec61e465dfe1564a25464c78f4ab08deea77f1fb21081bc9ad3b2ec0b43e5db3
 ARG NINEPROXY_RPM=https://static.9proxy-cdn.net/download/latest/linux/9proxy-linux-redhat-amd64.rpm
-RUN dnf -y -q install "$NINEPROXY_RPM" \
+# 9proxy 1.0.12-5 x86_64, reviewed 18 Dec 2026 (unsigned; SHA-256 digests in the RPM verify).
+ARG NINEPROXY_SHA256=290abc096c4a4fe6f0f2acbfb9d17ac43227bcf97ebd3c416a27cd53f9f958f8
+RUN curl -sSfL --max-filesize 100000000 -o /tmp/9proxy.rpm "$NINEPROXY_RPM" \
+ && if ! echo "$NINEPROXY_SHA256  /tmp/9proxy.rpm" | sha256sum -c --quiet -; then \
+      echo "9proxy's client is not the one this module was checked with: wait for a module update" >&2; \
+      exit 1; \
+    fi \
+ && rpm -K --nosignature /tmp/9proxy.rpm >/dev/null \
+ && dnf -y -q install /tmp/9proxy.rpm \
+ && rm -f /tmp/9proxy.rpm \
  && dnf clean all \
  && test -x /usr/bin/9proxy
 # The ports listen on the container's own address (the entrypoint writes it into

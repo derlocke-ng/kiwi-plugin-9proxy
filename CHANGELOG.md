@@ -6,6 +6,12 @@ latest tag matching `^v?[0-9]+(\.[0-9]+){0,3}$`.
 
 ## [Unreleased]
 
+- **9proxy's client is checked before it is installed:** the image build
+  compares the download with the checksum of client 1.0.12-5 and refuses any
+  other (9proxy signs nothing and publishes only "latest"). The Fedora base is
+  pinned to 45 by digest. `tools/refresh-pins.sh` compares both with what is
+  served now. Workflow actions are pinned to commit SHAs.
+
 ## [0.6.2] - 2026-11-14
 
 ### Fixed

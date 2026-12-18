@@ -40,6 +40,14 @@ kiwi-proxy renew us-1                                 # a new IP (uses one from 
 - 9proxy's **auto-refresh is off**: an IP that dies stops its exit instead of
   being replaced.
 
+**9proxy's client is checked before it is installed.** 9proxy publishes only
+a "latest" download and doesn't sign it, so the image build compares the
+download with the checksum this module was released with and refuses any
+other. When 9proxy publishes a new client, `kiwi-proxy module setup 9proxy`
+fails with "not the one this module was checked with" until a module update
+takes the new one. An image already built keeps working. `tools/refresh-pins.sh`
+compares the pinned client and Fedora base with what is served now.
+
 ## How it fits
 
 ```
