@@ -6,6 +6,8 @@ latest tag matching `^v?[0-9]+(\.[0-9]+){0,3}$`.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-18
+
 - **9proxy's client is checked before it is installed:** the image build
   compares the download with the checksum of client 1.0.12-5 and refuses any
   other (9proxy signs nothing and publishes only "latest"). The Fedora base is
