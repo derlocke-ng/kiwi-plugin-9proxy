@@ -6,6 +6,12 @@ latest tag matching `^v?[0-9]+(\.[0-9]+){0,3}$`.
 
 ## [Unreleased]
 
+- **A new 9proxy client no longer blocks setup until a module update:** the
+  refused build names the new client's checksum and the command to accept it
+  (`KIWI_9PROXY_CLIENT_SHA256=<sum> kiwi-proxy module setup 9proxy`, kiwi-proxy
+  0.31+). A weekly CI job notices a new client so the module can pin it.
+- On ARM, setup says 9proxy publishes its Linux client for x86-64 only.
+
 ## [0.7.0] - 2026-12-18
 
 - **9proxy's client is checked before it is installed:** the image build

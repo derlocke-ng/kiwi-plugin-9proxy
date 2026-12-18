@@ -19,6 +19,7 @@ Containerfile); it is not redistributed here.
 from __future__ import annotations
 
 import json
+import os
 import re
 
 from kiwi_proxy import podman
@@ -167,6 +168,29 @@ class NineProxyProvider(ContainerProvider):
     log_marker = "kf-9proxy:"
 
     # -------------------------------------------------------------- the account
+    def setup(self, ctx):
+        """9proxy publishes its Linux client for x86-64 only: on another machine
+        say so before a build that would fail halfway."""
+        import platform
+
+        machine = platform.machine().lower()
+        if machine not in ("x86_64", "amd64"):
+            raise ProviderError(
+                f"9proxy publishes its Linux client for x86-64 only; this computer is {machine}"
+            )
+        return super().setup(ctx)
+
+    def build_args(self, ctx):  # noqa: ARG002
+        """kiwi-proxy 0.31+: a 9proxy client the user accepted by its checksum
+        (KIWI_9PROXY_CLIENT_SHA256, which the build's refusal names), in place of
+        the one this module was checked with. Only for that one build."""
+        sha = os.environ.get("KIWI_9PROXY_CLIENT_SHA256", "").strip().lower()
+        if not sha:
+            return {}
+        if not re.fullmatch(r"[0-9a-f]{64}", sha):
+            raise ProviderError("KIWI_9PROXY_CLIENT_SHA256 is not a SHA-256 checksum")
+        return {"NINEPROXY_SHA256": sha}
+
     def settings(self, ctx):
         return list(SETTINGS)
 

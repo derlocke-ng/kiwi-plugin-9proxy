@@ -54,3 +54,40 @@ def test_the_check_catches_what_it_should():
     assert _problem("registry.fedoraproject.org/fedora:latest")
     assert not _problem("docker.io/library/alpine:3.25")
     assert not _problem("docker.io/x/y:1.2.3@sha256:" + "a" * 64)
+
+
+def test_a_client_the_user_accepted_goes_to_the_build(monkeypatch):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("p9", ROOT / "provider.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    prov = mod.PROVIDER
+    monkeypatch.delenv("KIWI_9PROXY_CLIENT_SHA256", raising=False)
+    assert prov.build_args(None) == {}
+    monkeypatch.setenv("KIWI_9PROXY_CLIENT_SHA256", "AB" * 32)
+    assert prov.build_args(None) == {"NINEPROXY_SHA256": "ab" * 32}
+    monkeypatch.setenv("KIWI_9PROXY_CLIENT_SHA256", "not-a-checksum")
+    import pytest
+
+    with pytest.raises(mod.ProviderError, match="not a SHA-256"):
+        prov.build_args(None)
+
+
+def test_the_refusal_names_the_checksum_and_how_to_accept_it():
+    text = (ROOT / "containers" / "Containerfile").read_text()
+    assert "KIWI_9PROXY_CLIENT_SHA256=$(sha256sum /tmp/9proxy.rpm" in text
+
+
+def test_on_arm_setup_says_9proxy_is_x86_64_only(monkeypatch):
+    import importlib.util
+    import platform
+
+    import pytest
+
+    spec = importlib.util.spec_from_file_location("p9arm", ROOT / "provider.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    monkeypatch.setattr(platform, "machine", lambda: "aarch64")
+    with pytest.raises(mod.ProviderError, match="x86-64 only; this computer is aarch64"):
+        mod.PROVIDER.setup(None)

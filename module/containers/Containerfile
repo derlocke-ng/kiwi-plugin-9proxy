@@ -17,7 +17,8 @@ ARG NINEPROXY_RPM=https://static.9proxy-cdn.net/download/latest/linux/9proxy-lin
 ARG NINEPROXY_SHA256=290abc096c4a4fe6f0f2acbfb9d17ac43227bcf97ebd3c416a27cd53f9f958f8
 RUN curl -sSfL --max-filesize 100000000 -o /tmp/9proxy.rpm "$NINEPROXY_RPM" \
  && if ! echo "$NINEPROXY_SHA256  /tmp/9proxy.rpm" | sha256sum -c --quiet -; then \
-      echo "9proxy's client is not the one this module was checked with: wait for a module update" >&2; \
+      echo "9proxy's client is not the one this module was checked with (it is sha256 $(sha256sum /tmp/9proxy.rpm | cut -d' ' -f1))." >&2; \
+      echo "Wait for a module update, or accept it yourself: KIWI_9PROXY_CLIENT_SHA256=$(sha256sum /tmp/9proxy.rpm | cut -d' ' -f1) kiwi-proxy module setup 9proxy" >&2; \
       exit 1; \
     fi \
  && rpm -K --nosignature /tmp/9proxy.rpm >/dev/null \

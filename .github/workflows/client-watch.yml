@@ -1,0 +1,23 @@
+name: client-watch
+
+# Every Monday: is 9proxy's client (and the Fedora base) still the one this
+# module pins? A new client makes `kiwi-proxy module setup 9proxy` refuse to
+# build until the module pins it, so a failed run here is the prompt to check
+# the new client and release. Publishes nothing.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - name: tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq rpm skopeo >/dev/null
+      - name: the pins against what is served
+        run: bash tools/refresh-pins.sh --check
